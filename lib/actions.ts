@@ -15,6 +15,9 @@ import type {
     SpeakerItem,
     WardBusinessItem,
 } from '@/lib/types';
+import { AuthError } from 'next-auth';
+import { auth, signIn } from '@/auth';
+
 
 export type MeetingFormState = {
     message?: string;
@@ -188,6 +191,14 @@ export async function createMeeting(
 ): Promise<MeetingFormState> {
     const parsed = MeetingFormSchema.safeParse(extractRawFormData(formData));
 
+    async function requireBishopricSession() {
+        const session = await auth();
+        if (!session?.user) {
+            throw new Error('Unauthorized: Please sign in to manage sacrament meetings.');
+        }
+        return session;
+    }
+
     if (!parsed.success) {
         return {
             message: 'Please fix the validation errors below before saving.',
@@ -224,6 +235,14 @@ export async function updateMeeting(
         return {
             message: 'Invalid meeting ID.',
         };
+    }
+
+    async function requireBishopricSession() {
+        const session = await auth();
+        if (!session?.user) {
+            throw new Error('Unauthorized: Please sign in to manage sacrament meetings.');
+        }
+        return session;
     }
 
     const parsed = MeetingFormSchema.safeParse(extractRawFormData(formData));
@@ -265,6 +284,14 @@ export async function updateMeeting(
 }
 
 export async function deleteMeeting(id: number): Promise<void> {
+    async function requireBishopricSession() {
+        const session = await auth();
+        if (!session?.user) {
+            throw new Error('Unauthorized: Please sign in to manage sacrament meetings.');
+        }
+        return session;
+    }
+    
     if (!Number.isInteger(id) || id <= 0) {
         throw new Error('Invalid meeting ID.');
     }
@@ -281,4 +308,27 @@ export async function deleteMeeting(id: number): Promise<void> {
     }
 
     redirect('/meetings');
+}
+
+export async function authenticate(
+    _prevState: string | undefined,
+    formData: FormData
+): Promise<string | undefined> {
+    try {
+        await signIn('credentials', {
+            email: formData.get('email'),
+            password: formData.get('password'),
+            redirectTo: '/meetings',
+        });
+    } catch (error) {
+        if (error instanceof AuthError) {
+            switch (error.type) {
+                case 'CredentialsSignin':
+                    return 'Invalid email or password.';
+                default:
+                    return 'Something went wrong while signing in.';
+            }
+        }
+        throw error; // Re-throw NEXT_REDIRECT so Next.js completes the redirect
+    }
 }
