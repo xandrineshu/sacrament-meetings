@@ -291,7 +291,7 @@ export async function deleteMeeting(id: number): Promise<void> {
         }
         return session;
     }
-    
+
     if (!Number.isInteger(id) || id <= 0) {
         throw new Error('Invalid meeting ID.');
     }
@@ -314,12 +314,23 @@ export async function authenticate(
     _prevState: string | undefined,
     formData: FormData
 ): Promise<string | undefined> {
+    console.log('1. AUTHENTICATE HIT', {
+        isFormData: formData instanceof FormData,
+        email: formData instanceof FormData ? formData.get('email') : undefined,
+    });
+
+    console.log('1. formData entries:', [...formData.entries()].map(([k]) => k));
+
     try {
+        const email = String(formData.get('email') ?? '');
+        const password = String(formData.get('password') ?? '');
+
         await signIn('credentials', {
-            email: formData.get('email'),
-            password: formData.get('password'),
+            email,
+            password,
             redirectTo: '/meetings',
         });
+
     } catch (error) {
         if (error instanceof AuthError) {
             switch (error.type) {

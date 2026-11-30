@@ -1,5 +1,6 @@
 // app/layout.tsx
 import './globals.css';
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { Inter } from 'next/font/google';
 import Header from '@/components/Header';
@@ -22,20 +23,28 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
+async function SiteHeader() {
+  const session = await auth();
+
+  return (
+    <Header
+      userEmail={session?.user?.email ?? null}
+      authControl={session?.user ? <SignOutButton /> : null}
+    />
+  );
+}
+
+export default function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  const session = await auth();
-
   return (
     <html lang="en" className={inter.className}>
       <body className="bg-[#D0E7E6]/30 text-gray-900 min-h-screen flex flex-col">
-        <Header
-          userEmail={session?.user?.email ?? null}
-          authControl={session?.user ? <SignOutButton /> : null}
-        />
+        <Suspense fallback={<Header />}>
+          <SiteHeader />
+        </Suspense>
         <main className="grow max-w-5xl w-full mx-auto p-4 md:p-6">
           {children}
         </main>
