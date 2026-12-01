@@ -1,7 +1,3 @@
-<<<<<<< HEAD
-=======
-import NavLinks from '@/components/NavLinks';
->>>>>>> efdb1e80443d7935186961cba302abbc965641b2
 import { Suspense } from 'react';
 import { auth } from '@/auth';
 import NavLinks from '@/components/NavLinks';

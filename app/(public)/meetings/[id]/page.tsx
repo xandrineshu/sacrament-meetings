@@ -1,34 +1,21 @@
-import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getMeetingById } from '@/lib/meetings-db';
 import MeetingDetail from '@/components/MeetingDetail';
 
-<<<<<<< HEAD
 type PageProps = {
     params: Promise<{ id: string }>;
 };
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-=======
-export async function generateMetadata({
-    params,
-}: {
-    params: Promise<{ id: string }>;
-}): Promise<Metadata> {
->>>>>>> efdb1e80443d7935186961cba302abbc965641b2
     const { id } = await params;
     const numericId = Number(id);
 
     if (!Number.isInteger(numericId) || numericId <= 0) {
         return {
             title: 'Meeting Not Found',
-<<<<<<< HEAD
             description: 'The requested sacrament meeting program could not be found.',
-=======
-            description: 'Requested sacrament meeting program could not be found.',
->>>>>>> efdb1e80443d7935186961cba302abbc965641b2
         };
     }
 
@@ -37,27 +24,13 @@ export async function generateMetadata({
     if (!meeting) {
         return {
             title: 'Meeting Not Found',
-<<<<<<< HEAD
             description: 'The requested sacrament meeting program could not be found.',
-=======
-            description: 'Requested sacrament meeting program could not be found.',
->>>>>>> efdb1e80443d7935186961cba302abbc965641b2
         };
     }
 
     return {
-<<<<<<< HEAD
         title: `Meeting Program (${meeting.date})`,
         description: `Sacrament meeting agenda for ${meeting.date} (${meeting.meetingType}), conducted by ${meeting.conducting || meeting.presiding}.`,
-=======
-        title: `Meeting Program — ${meeting.date}`,
-        description: `Sacrament meeting agenda and program details for ${meeting.date} (${meeting.meetingType}).`,
-        openGraph: {
-            title: `Meeting Program — ${meeting.date}`,
-            description: `Sacrament meeting agenda and program details for ${meeting.date} (${meeting.meetingType}).`,
-            images: ['/chapel-hero.jpg'],
-        },
->>>>>>> efdb1e80443d7935186961cba302abbc965641b2
     };
 }
 
