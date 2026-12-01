@@ -4,7 +4,11 @@
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 
-export default function NavLinks() {
+export default function NavLinks({
+    isAuthenticated = false,
+}: {
+    isAuthenticated?: boolean;
+}) {
     const pathname = usePathname();
     const searchParams = useSearchParams();
     const isCurrentParam = searchParams.get('current') === 'true';
@@ -13,7 +17,9 @@ export default function NavLinks() {
         { name: 'Home', href: '/' },
         { name: 'All Meetings', href: '/meetings' },
         { name: 'Current Sunday', href: '/meetings/current' },
-        {name: 'Create Meeting', href: '/meetings/new' },
+        ...(isAuthenticated
+            ? [{ name: 'Create Meeting', href: '/meetings/new' }]
+            : []),
     ];
 
     return (
@@ -37,8 +43,8 @@ export default function NavLinks() {
                         href={link.href}
                         aria-current={isActive ? 'page' : undefined}
                         className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${isActive
-                                ? 'bg-blue-600 text-white'
-                                : 'text-gray-700 hover:bg-gray-200'
+                            ? 'bg-blue-600 text-white'
+                            : 'text-gray-700 hover:bg-gray-200'
                             }`}
                     >
                         {link.name}

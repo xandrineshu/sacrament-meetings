@@ -1,5 +1,8 @@
 'use server';
 
+import { AuthError } from 'next-auth';
+import { auth, signIn, signOut } from '@/auth';
+
 import { NeonDbError } from '@neondatabase/serverless';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
@@ -182,10 +185,20 @@ function extractRawFormData(formData: FormData) {
     };
 }
 
+async function requireBishopricSession() {
+    const session = await auth();
+    if (!session?.user) {
+        throw new Error('Unauthorized: Bishopric sign-in required.');
+    }
+    return session;
+}
+
 export async function createMeeting(
     _prevState: MeetingFormState,
     formData: FormData
 ): Promise<MeetingFormState> {
+    await requireBishopricSession();
+
     const parsed = MeetingFormSchema.safeParse(extractRawFormData(formData));
 
     if (!parsed.success) {
@@ -220,6 +233,8 @@ export async function updateMeeting(
     _prevState: MeetingFormState,
     formData: FormData
 ): Promise<MeetingFormState> {
+    await requireBishopricSession();
+
     if (!Number.isInteger(id) || id <= 0) {
         return {
             message: 'Invalid meeting ID.',
@@ -265,6 +280,8 @@ export async function updateMeeting(
 }
 
 export async function deleteMeeting(id: number): Promise<void> {
+    await requireBishopricSession();
+
     if (!Number.isInteger(id) || id <= 0) {
         throw new Error('Invalid meeting ID.');
     }
@@ -281,4 +298,31 @@ export async function deleteMeeting(id: number): Promise<void> {
     }
 
     redirect('/meetings');
+}
+
+export async function authenticate(
+    _prevState: string | undefined,
+    formData: FormData
+): Promise<string | undefined> {
+    try {
+        await signIn('credentials', {
+            email: formData.get('email'),
+            password: formData.get('password'),
+            redirectTo: '/meetings',
+        });
+    } catch (error) {
+        if (error instanceof AuthError) {
+            switch (error.type) {
+                case 'CredentialsSignin':
+                    return 'Invalid email or password.';
+                default:
+                    return 'Something went wrong while signing in.';
+            }
+        }
+        throw error;
+    }
+}
+
+export async function signOutAction(): Promise<void> {
+    await signOut({ redirectTo: '/meetings' });
 }

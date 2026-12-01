@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
+import { auth } from '@/auth';
 import { addMeeting, getMeetingByDate, getMeetings } from '@/lib/meetings-db';
 import type { SacramentMeeting } from '@/lib/types';
 
@@ -59,6 +60,11 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
     try {
+        const session = await auth();
+        if (!session?.user) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        }
+
         let body: unknown;
         try {
             body = await request.json();

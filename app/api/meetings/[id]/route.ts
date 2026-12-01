@@ -2,6 +2,7 @@
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
 import { z } from 'zod';
+import { auth } from '@/auth';
 import { deleteMeeting, getMeetingById, updateMeeting } from '@/lib/meetings-db';
 import type { SacramentMeeting } from '@/lib/types';
 
@@ -69,6 +70,11 @@ export async function PATCH(
     { params }: { params: Promise<{ id: string }> }
 ) {
     try {
+        const session = await auth();
+        if (!session?.user) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        }
+
         const { id } = await params;
         const numericId = parseMeetingId(id);
         if (numericId === null) {
@@ -110,6 +116,11 @@ export async function DELETE(
     { params }: { params: Promise<{ id: string }> }
 ) {
     try {
+        const session = await auth();
+        if (!session?.user) {
+            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+        }
+
         const { id } = await params;
         const numericId = parseMeetingId(id);
         if (numericId === null) {

@@ -1,5 +1,11 @@
 import { Suspense } from 'react';
+import { auth } from '@/auth';
 import NavLinks from '@/components/NavLinks';
+
+async function AdminNavLinks() {
+    const session = await auth();
+    return <NavLinks isAuthenticated={!!session?.user} />;
+}
 
 export default function AdminLayout({
     children,
@@ -9,7 +15,7 @@ export default function AdminLayout({
     return (
         <div className="admin-container">
             <Suspense fallback={<div className="h-12" />}>
-                <NavLinks />
+                <AdminNavLinks />
             </Suspense>
             {children}
         </div>

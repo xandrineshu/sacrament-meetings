@@ -1,7 +1,14 @@
+import type { Metadata } from 'next';
+import { auth } from '@/auth';
 import { getMeetings, getMeetingsTotalPages } from '@/lib/meetings-db';
 import { MeetingSearch } from '@/components/MeetingSearch';
 import MeetingCard from '@/components/MeetingCard';
 import Link from 'next/link';
+
+export const metadata: Metadata = {
+    title: 'Sacrament Meeting Schedule',
+    description: 'Browse upcoming and past sacrament meeting agendas and programs.',
+};
 
 function Pagination({ totalPages, currentPage, query }: {
     totalPages: number;
@@ -46,7 +53,12 @@ function Pagination({ totalPages, currentPage, query }: {
 export default async function MeetingsPage(props: {
     searchParams?: Promise<{ query?: string; page?: string }>;
 }) {
-    const searchParams = await props.searchParams;
+    const [session, searchParams] = await Promise.all([
+        auth(),
+        props.searchParams,
+    ]);
+    const canManage = !!session?.user;
+
     const query = searchParams?.query ?? '';
     const rawPage = Number.parseInt(searchParams?.page ?? '1', 10);
     const currentPage = Number.isFinite(rawPage) && rawPage > 0 ? rawPage : 1;
@@ -85,7 +97,11 @@ export default async function MeetingsPage(props: {
             ) : (
                 <div className="mb-16 grid grid-cols-1 gap-6 md:grid-cols-2">
                     {meetings.map((meeting) => (
-                        <MeetingCard key={meeting.id} meeting={meeting} />
+                        <MeetingCard
+                            key={meeting.id}
+                            meeting={meeting}
+                            canManage={canManage}
+                        />
                     ))}
                 </div>
             )}
