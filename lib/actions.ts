@@ -18,6 +18,9 @@ import type {
     SpeakerItem,
     WardBusinessItem,
 } from '@/lib/types';
+import { AuthError } from 'next-auth';
+import { auth, signIn } from '@/auth';
+
 
 export type MeetingFormState = {
     message?: string;
@@ -201,6 +204,14 @@ export async function createMeeting(
 
     const parsed = MeetingFormSchema.safeParse(extractRawFormData(formData));
 
+    async function requireBishopricSession() {
+        const session = await auth();
+        if (!session?.user) {
+            throw new Error('Unauthorized: Please sign in to manage sacrament meetings.');
+        }
+        return session;
+    }
+
     if (!parsed.success) {
         return {
             message: 'Please fix the validation errors below before saving.',
@@ -239,6 +250,14 @@ export async function updateMeeting(
         return {
             message: 'Invalid meeting ID.',
         };
+    }
+
+    async function requireBishopricSession() {
+        const session = await auth();
+        if (!session?.user) {
+            throw new Error('Unauthorized: Please sign in to manage sacrament meetings.');
+        }
+        return session;
     }
 
     const parsed = MeetingFormSchema.safeParse(extractRawFormData(formData));
@@ -280,7 +299,17 @@ export async function updateMeeting(
 }
 
 export async function deleteMeeting(id: number): Promise<void> {
+<<<<<<< HEAD
     await requireBishopricSession();
+=======
+    async function requireBishopricSession() {
+        const session = await auth();
+        if (!session?.user) {
+            throw new Error('Unauthorized: Please sign in to manage sacrament meetings.');
+        }
+        return session;
+    }
+>>>>>>> efdb1e80443d7935186961cba302abbc965641b2
 
     if (!Number.isInteger(id) || id <= 0) {
         throw new Error('Invalid meeting ID.');
@@ -304,12 +333,32 @@ export async function authenticate(
     _prevState: string | undefined,
     formData: FormData
 ): Promise<string | undefined> {
+<<<<<<< HEAD
     try {
         await signIn('credentials', {
             email: formData.get('email'),
             password: formData.get('password'),
             redirectTo: '/meetings',
         });
+=======
+    console.log('1. AUTHENTICATE HIT', {
+        isFormData: formData instanceof FormData,
+        email: formData instanceof FormData ? formData.get('email') : undefined,
+    });
+
+    console.log('1. formData entries:', [...formData.entries()].map(([k]) => k));
+
+    try {
+        const email = String(formData.get('email') ?? '');
+        const password = String(formData.get('password') ?? '');
+
+        await signIn('credentials', {
+            email,
+            password,
+            redirectTo: '/meetings',
+        });
+
+>>>>>>> efdb1e80443d7935186961cba302abbc965641b2
     } catch (error) {
         if (error instanceof AuthError) {
             switch (error.type) {
@@ -319,10 +368,15 @@ export async function authenticate(
                     return 'Something went wrong while signing in.';
             }
         }
+<<<<<<< HEAD
         throw error;
     }
 }
 
 export async function signOutAction(): Promise<void> {
     await signOut({ redirectTo: '/meetings' });
+=======
+        throw error; // Re-throw NEXT_REDIRECT so Next.js completes the redirect
+    }
+>>>>>>> efdb1e80443d7935186961cba302abbc965641b2
 }
